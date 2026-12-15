@@ -71,3 +71,16 @@ def test_single_conv(factorization, implementation,
     res = fact_conv(data) 
     msg = f'{fact_conv.__class__.__name__} does not give same result as {FullConv.__class__.__name__}.'
     assert_array_almost_equal(true_res, res, decimal=2, err_msg=msg)
+
+
+@pytest.mark.parametrize('conv_cls, shape, stride', [
+    (nn.Conv2d, (7, 9), (1, 2)),
+    (nn.Conv3d, (7, 9, 8), (2, 1, 3)),
+])
+def test_from_conv_preserves_stride(conv_cls, shape, stride):
+    conv = conv_cls(2, 3, kernel_size=3, padding=1, stride=stride)
+    # Keep the kernel exact so the comparison only tests the sampling grid.
+    converted = FactorizedConv.from_conv(conv, factorization='Dense')
+    x = torch.randn(1, 2, *shape)
+
+    assert_array_almost_equal(converted(x), conv(x))

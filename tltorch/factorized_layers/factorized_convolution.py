@@ -294,7 +294,7 @@ class FactorizedConv(nn.Module):
         """
         padding = conv_layer.padding
         out_channels, in_channels, *kernel_size = conv_layer.weight.shape
-        stride = conv_layer.stride[0]
+        stride = conv_layer.stride
         bias = conv_layer.bias is not None
         dilation = conv_layer.dilation
 
